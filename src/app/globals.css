@@ -73,6 +73,21 @@
 
   /* ── Motion (design.md §6) ─────────────────────────── */
   --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Hero glow drift: slow, transform-only, used with motion-safe: */
+  --animate-glow-a: glow-a 26s ease-in-out infinite alternate;
+  --animate-glow-b: glow-b 22s ease-in-out infinite alternate;
+  --animate-glow-c: glow-c 30s ease-in-out infinite alternate;
+
+  @keyframes glow-a {
+    to { transform: translate3d(6%, 4%, 0) scale(1.08); }
+  }
+  @keyframes glow-b {
+    to { transform: translate3d(-7%, -5%, 0) scale(0.94); }
+  }
+  @keyframes glow-c {
+    to { transform: translate3d(4%, -6%, 0) scale(1.1); }
+  }
 }
 
 :root {

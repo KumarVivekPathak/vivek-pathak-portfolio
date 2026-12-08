@@ -5,7 +5,7 @@ import type { Engine, ISourceOptions } from "@tsparticles/engine";
 const TUNING = {
   speed: { desktop: 3, mobile: 2 },
   size: { min: 2, max: 4 },
-  hoverSize: 10, // radius particles grow to under the cursor
+  hoverSize: 14, // radius particles grow to under the cursor
   hoverOpacity: 2, // their brightness there (0–1)
   hoverLinkOpacity: 0.7, // brightness of links near the cursor (0–1)
 } as const;
