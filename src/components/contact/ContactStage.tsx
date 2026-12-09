@@ -1,0 +1,238 @@
+"use client";
+
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type PointerEvent as ReactPointerEvent,
+  type RefObject,
+} from "react";
+import dynamic from "next/dynamic";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { cn } from "@/lib/utils";
+import TerminalBar from "./TerminalBar";
+import Toast from "./Toast";
+import MobileContactStage, { MobileActionRows } from "./MobileContactStage";
+import { ACTIONS, CONTACT, DESKTOP_KEYS, MOBILE_KEYS, type ActionId } from "./keyLayout";
+import { HEAT, useKeyHeat, type TypedKey } from "./useKeyHeat";
+import { useOpenMail } from "./useOpenMail";
+import { playClick } from "./clickSound";
+
+gsap.registerPlugin(ScrollTrigger);
+
+/** Static stand-in until the 3D scene is near the viewport / loaded. */
+const StageFallback = () => (
+  <div aria-hidden className="absolute inset-0 grid place-items-center overflow-hidden perspective-distant">
+    <div className="grid w-[120%] rotate-x-[40deg] grid-cols-12 gap-2 opacity-40">
+      {Array.from({ length: 48 }, (_, i) => (
+        <span key={i} className="aspect-square rounded-lg border border-line bg-surface" />
+      ))}
+    </div>
+  </div>
+);
+
+const GlassKeyboard = dynamic(() => import("./GlassKeyboard"), { ssr: false, loading: StageFallback });
+
+/* ── Environment checks (client only; null on the server → render the fallback) ── */
+type Mode = "desktop" | "mobile";
+
+const hasWebGL = () => {
+  try {
+    const c = document.createElement("canvas");
+    return !!(c.getContext("webgl2") ?? c.getContext("webgl"));
+  } catch {
+    return false;
+  }
+};
+
+let webgl: boolean | undefined;
+const subscribeWide = (cb: () => void) => {
+  const mql = window.matchMedia("(min-width: 768px)");
+  mql.addEventListener("change", cb);
+  return () => mql.removeEventListener("change", cb);
+};
+const getMode = (): Mode => {
+  webgl ??= hasWebGL();
+  return window.matchMedia("(min-width: 768px)").matches && webgl ? "desktop" : "mobile";
+};
+
+const subscribeReduced = (cb: () => void) => {
+  const mql = window.matchMedia("(prefers-reduced-motion: reduce)");
+  mql.addEventListener("change", cb);
+  return () => mql.removeEventListener("change", cb);
+};
+const getReduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** near = within ~200px (mount the scene); visible = actually on screen (run loops, listen to keys). */
+function useViewport(ref: RefObject<HTMLElement | null>) {
+  const [near, setNear] = useState(false);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const nearObs = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "200px" });
+    const visObs = new IntersectionObserver(([e]) => setVisible(e.isIntersecting));
+    nearObs.observe(el);
+    visObs.observe(el);
+    return () => {
+      nearObs.disconnect();
+      visObs.disconnect();
+    };
+  }, [ref]);
+
+  return { near, visible };
+}
+
+const ContactStage = () => {
+  const stage = useRef<HTMLDivElement>(null);
+  const ring = useRef<HTMLDivElement>(null);
+  const mode = useSyncExternalStore<Mode | null>(subscribeWide, getMode, () => null);
+  const reduced = useSyncExternalStore(subscribeReduced, getReduced, () => false);
+  const { near, visible } = useViewport(stage);
+
+  const [typed, setTyped] = useState("");
+  const [hoverAction, setHoverAction] = useState<ActionId | null>(null);
+  const { toast, visible: toastVisible, openMail } = useOpenMail();
+
+  const onKey = useCallback((key: TypedKey) => {
+    setTyped((t) => {
+      if (key.type === "backspace") return t.slice(0, -1);
+      if (key.type === "enter") return "";
+      return (t + key.char).slice(-HEAT.maxTyped);
+    });
+  }, []);
+
+  const { controller, playIntro } = useKeyHeat({
+    keys: mode === "mobile" ? MOBILE_KEYS : DESKTOP_KEYS,
+    active: visible,
+    reduced,
+    onKey,
+  });
+
+  // Soft click sound on every key press.
+  useEffect(() => controller.onPress(playClick), [controller]);
+
+  // Intro: L-E-T-'-S-␣-T-A-L-K when the section reaches "top 60%".
+  useEffect(() => {
+    const el = stage.current?.closest("section");
+    if (!el || !mode) return;
+    let cancel: (() => void) | undefined;
+    const st = ScrollTrigger.create({
+      trigger: el,
+      start: "top 60%",
+      once: true,
+      onEnter: () => {
+        if (reduced) setTyped("let's talk");
+        else cancel = playIntro(setTyped);
+      },
+    });
+    return () => {
+      st.kill();
+      cancel?.();
+    };
+  }, [mode, reduced, playIntro]);
+
+  const onAction = useCallback(
+    (action: ActionId) => {
+      if (action === "mail") openMail();
+      else window.open(CONTACT[action], "_blank", "noopener,noreferrer");
+    },
+    [openMail],
+  );
+
+  // 44px ring cursor over the action keys.
+  const moveRing = (e: ReactPointerEvent) => {
+    const el = ring.current;
+    const box = stage.current?.getBoundingClientRect();
+    if (!el || !box) return;
+    el.style.transform = `translate3d(${e.clientX - box.left - 22}px, ${e.clientY - box.top - 22}px, 0)`;
+  };
+
+  // Hidden, focusable controls highlight the matching 3D key.
+  const focusKey = (action: ActionId | null) => {
+    controller.setFocused(action ? controller.indexOf(action) : -1);
+  };
+
+  const desktop = mode === "desktop";
+
+  return (
+    <div>
+      <div
+        ref={stage}
+        onPointerMove={desktop ? moveRing : undefined}
+        onPointerLeave={() => controller.hover(-1)}
+        className={cn(
+          "contact-stage relative h-[380px] overflow-hidden rounded-[28px] border border-line bg-bg md:h-[600px]",
+          desktop && hoverAction && "cursor-none",
+        )}
+      >
+        {!mode || !near ? (
+          <StageFallback />
+        ) : desktop ? (
+          <div className="absolute inset-0">
+            <GlassKeyboard
+              keys={DESKTOP_KEYS}
+              controller={controller}
+              active={visible}
+              reduced={reduced}
+              onAction={onAction}
+              onActionHover={setHoverAction}
+            />
+          </div>
+        ) : (
+          <MobileContactStage controller={controller} active={visible} onTap={(key) => onKey(toTyped(key))} />
+        )}
+
+        {/* Overlay: terminal bar */}
+        <div className="pointer-events-none absolute top-4 left-4 z-10 md:top-6 md:left-6">
+          <TerminalBar text={typed} />
+        </div>
+
+        {/* Ring cursor */}
+        <div
+          ref={ring}
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute top-0 left-0 z-10 size-11 rounded-full border-[1.5px] transition-opacity duration-200",
+            desktop && hoverAction ? "opacity-100" : "opacity-0",
+          )}
+          style={{ borderColor: hoverAction ? ACTIONS[hoverAction].color : "transparent" }}
+        />
+
+        <Toast toast={toast} visible={toastVisible} />
+
+        {/* Real controls for keyboard / screen-reader users (desktop; mobile shows visible rows) */}
+        {desktop && (
+          <div className="sr-only">
+            <button type="button" onClick={openMail} onFocus={() => focusKey("mail")} onBlur={() => focusKey(null)}>
+              {ACTIONS.mail.srLabel}
+            </button>
+            {(["linkedin", "github"] as const).map((id) => (
+              <a
+                key={id}
+                href={CONTACT[id]}
+                target="_blank"
+                rel="noopener noreferrer"
+                onFocus={() => focusKey(id)}
+                onBlur={() => focusKey(null)}
+              >
+                {ACTIONS[id].srLabel}
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {mode === "mobile" && <MobileActionRows onAction={onAction} />}
+    </div>
+  );
+};
+
+const toTyped = (key: string): TypedKey =>
+  key === "backspace" ? { type: "backspace" } : key === "enter" ? { type: "enter" } : { type: "char", char: key };
+
+export default ContactStage;
