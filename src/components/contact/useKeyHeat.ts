@@ -12,7 +12,7 @@ export const HEAT = {
   blinkDuration: 0.9, // idle blink: 0 → peak → 0 (s)
   tapHold: 0.14, // how long a tapped / typed key stays down (s)
   introStep: 0.12, // gap between intro key presses (s)
-  maxTyped: 24, // terminal length
+  maxTyped: 24, // characters shown in the terminal bar (the full message is kept for the email)
 };
 
 export type TypedKey = { type: "char"; char: string } | { type: "backspace" } | { type: "enter" };

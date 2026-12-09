@@ -23,6 +23,9 @@ import { playClick } from "./clickSound";
 
 gsap.registerPlugin(ScrollTrigger);
 
+/** Longest message kept from the terminal (sent as the email body on Enter). */
+const MAX_MESSAGE = 500;
+
 /** Static stand-in until the 3D scene is near the viewport / loaded. */
 const StageFallback = () => (
   <div aria-hidden className="absolute inset-0 grid place-items-center overflow-hidden perspective-distant">
@@ -94,17 +97,35 @@ const ContactStage = () => {
   const reduced = useSyncExternalStore(subscribeReduced, getReduced, () => false);
   const { near, visible } = useViewport(stage);
 
-  const [typed, setTyped] = useState("");
+  // Terminal text. `intro` = it's the "let's talk" the intro typed (replaced as soon as the visitor types).
+  const [term, setTerm] = useState({ text: "", intro: false });
+  const termRef = useRef(term);
   const [hoverAction, setHoverAction] = useState<ActionId | null>(null);
   const { toast, visible: toastVisible, openMail } = useOpenMail();
 
-  const onKey = useCallback((key: TypedKey) => {
-    setTyped((t) => {
-      if (key.type === "backspace") return t.slice(0, -1);
-      if (key.type === "enter") return "";
-      return (t + key.char).slice(-HEAT.maxTyped);
-    });
-  }, []);
+  useEffect(() => {
+    termRef.current = term;
+  }, [term]);
+
+  /** What the visitor typed (not the intro text), ready to use as an email body. */
+  const typedMessage = () => (termRef.current.intro ? "" : termRef.current.text.trim());
+
+  const onKey = useCallback(
+    (key: TypedKey) => {
+      if (key.type === "enter") {
+        // Enter sends the typed text to the visitor's mail app as the email body.
+        const message = typedMessage();
+        if (message) openMail(message);
+        setTerm({ text: "", intro: false });
+        return;
+      }
+      setTerm((t) => {
+        if (key.type === "backspace") return { text: t.intro ? "" : t.text.slice(0, -1), intro: false };
+        return { text: t.intro ? key.char : (t.text + key.char).slice(0, MAX_MESSAGE), intro: false };
+      });
+    },
+    [openMail],
+  );
 
   const { controller, playIntro } = useKeyHeat({
     keys: mode === "mobile" ? MOBILE_KEYS : DESKTOP_KEYS,
@@ -126,8 +147,8 @@ const ContactStage = () => {
       start: "top 60%",
       once: true,
       onEnter: () => {
-        if (reduced) setTyped("let's talk");
-        else cancel = playIntro(setTyped);
+        if (reduced) setTerm({ text: "let's talk", intro: true });
+        else cancel = playIntro((text) => setTerm({ text, intro: true }));
       },
     });
     return () => {
@@ -138,7 +159,7 @@ const ContactStage = () => {
 
   const onAction = useCallback(
     (action: ActionId) => {
-      if (action === "mail") openMail();
+      if (action === "mail") openMail(typedMessage() || undefined); // include anything already typed
       else window.open(CONTACT[action], "_blank", "noopener,noreferrer");
     },
     [openMail],
@@ -189,7 +210,9 @@ const ContactStage = () => {
 
         {/* Overlay: terminal bar */}
         <div className="pointer-events-none absolute top-4 left-4 z-10 md:top-6 md:left-6">
-          <TerminalBar text={typed} />
+          <TerminalBar
+            text={term.text.length > HEAT.maxTyped ? `…${term.text.slice(-(HEAT.maxTyped - 1))}` : term.text}
+          />
         </div>
 
         {/* Ring cursor */}
@@ -208,7 +231,7 @@ const ContactStage = () => {
         {/* Real controls for keyboard / screen-reader users (desktop; mobile shows visible rows) */}
         {desktop && (
           <div className="sr-only">
-            <button type="button" onClick={openMail} onFocus={() => focusKey("mail")} onBlur={() => focusKey(null)}>
+            <button type="button" onClick={() => onAction("mail")} onFocus={() => focusKey("mail")} onBlur={() => focusKey(null)}>
               {ACTIONS.mail.srLabel}
             </button>
             {(["linkedin", "github"] as const).map((id) => (
