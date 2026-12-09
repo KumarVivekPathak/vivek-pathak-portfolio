@@ -7,24 +7,6 @@ import { useGSAP } from "@gsap/react";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-/* ─────────────────────────────────────────────────────────────
- * ShatterName — the name breaks like a pane of glass as the hero scrolls away.
- *
- * Renders the name once as a real <h1> (SEO + screen readers) plus aria-hidden
- * copies, each clipped to one shard. Shards follow a real glass-break pattern:
- * spokes radiating from the impact point, crossed by wobbly concentric rings,
- * so pieces are small and sharp at the centre and large at the edges.
- *
- * Scroll progress (scrubbed — scroll back up and it re-forms):
- *   0.00–0.07  radial cracks race out from the impact point
- *   0.04–0.11  ring cracks join them
- *   0.08–0.18  impact flash
- *   0.11       heading swaps to the shards (looks identical)
- *   0.12–1.00  shards burst out in every direction, inner ring first,
- *              tumbling in 3D toward the viewer; glass dust sprays out
- * Scroll velocity adds an extra kick + motion blur on fast flicks.
- * ───────────────────────────────────────────────────────────── */
-
 type Props = {
   children: ReactNode;
   className?: string;
@@ -40,8 +22,9 @@ type Props = {
 };
 
 type Shard = {
-  clip: string;
-  ox: number; // transform-origin (%) = shard centroid
+  clip: string; // polygon in px, relative to the shard's own box
+  box: { x: number; y: number; w: number; h: number }; // bounding box of the piece inside the name box (px)
+  ox: number; // transform-origin (px, inside the box) = shard centroid
   oy: number;
   dx: number; // final offset (px)
   dy: number;
@@ -68,19 +51,18 @@ function buildGlass(w: number, h: number, impact: Pt, mobile: boolean, seed: num
   const rand = seeded(seed);
   const ix = w * impact[0];
   const iy = h * impact[1];
-  const pct = ([x, y]: Pt) => `${((x / w) * 100).toFixed(2)}% ${((y / h) * 100).toFixed(2)}%`;
 
   // Far enough to reach every corner of the box.
   const R = Math.max(Math.hypot(ix, iy), Math.hypot(w - ix, iy), Math.hypot(ix, h - iy), Math.hypot(w - ix, h - iy)) * 1.05;
 
   // Spokes: evenly spread, jittered so it doesn't look mechanical.
-  const spokes = mobile ? 11 : 17;
+  const spokes = mobile ? 10 : 14;
   const step = (Math.PI * 2) / spokes;
   const angles = Array.from({ length: spokes }, (_, i) => i * step + (rand() - 0.5) * step * 0.7);
 
   // Rings: tight near the impact, wider outside. Each spoke gets its own wobble,
   // shared by the neighbouring cells so the shards still tile perfectly.
-  const ringFr = mobile ? [0, 0.1, 0.26, 0.5, 1] : [0, 0.07, 0.17, 0.32, 0.55, 1];
+  const ringFr = mobile ? [0, 0.12, 0.32, 1] : [0, 0.09, 0.22, 0.45, 1];
   const rings = ringFr.length - 1;
   const radius = ringFr.map((f, j) =>
     angles.map(() => (j === 0 || j === rings ? f * R : f * R * (0.86 + rand() * 0.28))),
@@ -107,10 +89,19 @@ function buildGlass(w: number, h: number, impact: Pt, mobile: boolean, seed: num
     const inner = 1 - ring / rings; // 1 at the centre, ~0 at the edge
 
     const dist = 160 + inner * 380 + rand() * 260;
+    // Each shard element is only as big as its piece (clamped to the name box), so the
+    // browser paints ~one heading's worth of pixels in total instead of one per shard.
+    const bx = Math.max(0, Math.floor(Math.min(...xs)));
+    const by = Math.max(0, Math.floor(Math.min(...ys)));
+    const bw = Math.min(w, Math.ceil(Math.max(...xs))) - bx;
+    const bh = Math.min(h, Math.ceil(Math.max(...ys))) - by;
+    if (bw <= 0 || bh <= 0) return;
+
     shards.push({
-      clip: `polygon(${poly.map(pct).join(", ")})`,
-      ox: (cx / w) * 100,
-      oy: (cy / h) * 100,
+      clip: `polygon(${poly.map(([x, y]) => `${(x - bx).toFixed(1)}px ${(y - by).toFixed(1)}px`).join(", ")})`,
+      box: { x: bx, y: by, w: bw, h: bh },
+      ox: cx - bx,
+      oy: cy - by,
       dx: (vx / len) * dist,
       dy: (vy / len) * dist * 0.8 + 40 + rand() * 160 * (1 - inner), // outer pieces drop more
       dz: 60 + inner * 320 + rand() * 120, // fly toward the viewer
@@ -208,7 +199,8 @@ const ShatterName = ({
 
   const data = useMemo(() => {
     if (!size || size.w === 0 || size.h === 0) return null;
-    return buildGlass(size.w, size.h, [impactX, impactY], size.w < 640, seed);
+    const compact = size.w < 640 || size.h < 90; // phones and short lines get fewer shards
+    return buildGlass(size.w, size.h, [impactX, impactY], compact, seed);
   }, [size, impactX, impactY, seed]);
 
   useGSAP(
@@ -226,18 +218,10 @@ const ShatterName = ({
       const ring = q("[data-crack-ring]");
       const flash = q("[data-flash]");
       const dust = q("[data-dust]");
+      const layer = el.querySelector<HTMLElement>("[data-shard-layer]");
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        /* Velocity "kick": 0 at rest → 1 on a fast flick, eased, decays when scrolling stops. */
-        const kick = { v: 0 };
-        const kickTo = gsap.quickTo(kick, "v", {
-          duration: 0.45,
-          ease: "power3.out",
-          onUpdate: () => el.style.setProperty("--kick", kick.v.toFixed(3)),
-        });
-        let idle: ReturnType<typeof setTimeout> | undefined;
-
         const tl = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: {
@@ -245,11 +229,12 @@ const ShatterName = ({
             start: "top top",
             end: "center top", // fully shattered by the time half the hero has scrolled away
             scrub: 0.6,
-            onUpdate: (self) => {
-              kickTo(gsap.utils.clamp(0, 1, Math.abs(self.getVelocity()) / 3000));
-              clearTimeout(idle);
-              idle = setTimeout(() => kickTo(0), 120);
-            },
+          },
+          // Only lay out / paint the shard layer while the (smoothed) animation is mid-way:
+          // at 0 the real heading shows, at 1 every shard has faded out.
+          onUpdate: () => {
+            const p = tl.progress();
+            layer?.classList.toggle("hidden", p === 0 || p === 1);
           },
         });
 
@@ -300,7 +285,6 @@ const ShatterName = ({
           tl.to(node, { opacity: 0, duration: 0.25 }, 0.4 + d.delay);
         });
 
-        return () => clearTimeout(idle);
       });
 
       // Reduced motion: simple fade-out, no shattering.
@@ -319,31 +303,30 @@ const ShatterName = ({
 
   return (
     // inline-block: the box hugs the text, so the impact point sits on the name itself
-    <div ref={root} className="relative inline-block max-w-full" style={{ "--kick": 0 } as CSSProperties}>
+    <div ref={root} className="relative inline-block max-w-full">
       {/* The real heading: defines layout, readable by SEO and screen readers. */}
       <Tag data-whole className={className} style={style}>
         {children}
       </Tag>
 
       {data && size && (
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 perspective-[900px]"
-          style={{ filter: "blur(calc(var(--kick) * 1.5px))" }}
-        >
+        <div data-shard-layer aria-hidden className="pointer-events-none absolute inset-0 hidden perspective-[900px]">
           {data.shards.map((s, i) => (
             <div
               key={i}
               data-shard
-              className="invisible absolute inset-0 will-change-transform"
-              style={{ clipPath: s.clip, transformOrigin: `${s.ox}% ${s.oy}%` }}
+              className="invisible absolute overflow-hidden"
+              style={{
+                left: s.box.x,
+                top: s.box.y,
+                width: s.box.w,
+                height: s.box.h,
+                clipPath: s.clip,
+                transformOrigin: `${s.ox}px ${s.oy}px`,
+              }}
             >
-              {/* Inner wrapper: extra push from scroll speed */}
-              <div
-                style={{
-                  transform: `translate3d(calc(${(s.dx * 0.35).toFixed(1)}px * var(--kick)), calc(${(s.dy * 0.35).toFixed(1)}px * var(--kick)), 0)`,
-                }}
-              >
+              {/* Full-size copy of the text, shifted so this piece lines up with the real heading */}
+              <div className="absolute" style={{ left: -s.box.x, top: -s.box.y, width: size.w }}>
                 <div className={className} style={style}>
                   {children}
                 </div>
@@ -357,7 +340,6 @@ const ShatterName = ({
             className="absolute inset-0 h-full w-full overflow-visible opacity-0"
             viewBox={`0 0 ${size.w} ${size.h}`}
             preserveAspectRatio="none"
-            style={{ filter: "drop-shadow(0 0 3px var(--aqua))" }}
           >
             <g fill="none" stroke="var(--aqua)" strokeLinecap="round" strokeLinejoin="round">
               {data.radial.map((d, i) => (

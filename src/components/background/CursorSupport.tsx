@@ -59,7 +59,7 @@ const CursorSpotlight = () => {
   return (
     <div
       ref={ref}
-      className="absolute inset-0 opacity-0 mix-blend-screen transition-opacity duration-500"
+      className="absolute inset-0 opacity-0 transition-opacity duration-500"
       style={{
         background: `radial-gradient(circle ${HOVER_RADIUS}px at var(--spot-x, -999px) var(--spot-y, -999px),
           color-mix(in srgb, var(--aqua) 7%, transparent) 0%,

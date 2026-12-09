@@ -11,6 +11,7 @@
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
   --font-display: var(--font-clash-display), var(--font-geist-sans), sans-serif;
+  --font-grotesk: var(--font-space-grotesk), "Space Grotesk", sans-serif; /* hero name */
   --font-heading: var(--font-display);
 
   /* ── Design tokens ("Abyss & Aqua", design.md §1) ──── */
@@ -151,19 +152,12 @@
   }
 }
 
-/* ── Hero mouse parallax ───────────────────────────────
- * --mx / --my (-1 … 1) are written by <ParallaxStage>, which also sets
- * perspective: 1400px. They default to 0, so nothing moves without a mouse. */
-@layer components {
-  .parallax-fg {
-    transform:
-      translate3d(calc(var(--mx, 0) * 10px), calc(var(--my, 0) * 7px), 0)
-      rotateX(calc(var(--my, 0) * -1.2deg))
-      rotateY(calc(var(--mx, 0) * 1.5deg));
-    /* No will-change: it makes the browser cache the text as a bitmap and
-     * stretch it while tilted, which looks blurry. Without it the text is
-     * redrawn sharp at each position. */
-  }
+/* ── Film grain (hero) ─────────────────────────────────
+ * Static SVG noise. Plain alpha instead of mix-blend-overlay: a blend mode over the
+ * animated particle canvas has to be re-blended every frame. */
+@utility bg-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
 }
 
 /* ── Contact: terminal caret + mobile glass keycaps ─────── */

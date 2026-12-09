@@ -32,8 +32,8 @@ const Hero = () => {
           </div>
         </div>
 
-        {/* Foreground: translates + tilts with the cursor */}
-        <div className="parallax-fg w-full">
+        {/* Foreground: translates + tilts with the cursor (ParallaxStage moves [data-parallax]) */}
+        <div data-parallax className="w-full">
           <div className="mx-auto max-w-7xl px-6">
             <p
               className={`${RISE} flex items-center gap-3 font-mono text-xs tracking-[0.3em] text-muted-foreground uppercase md:text-sm`}
@@ -44,20 +44,9 @@ const Hero = () => {
 
             {/* Load animation sits on a wrapper so it isn't copied onto every shard */}
             <div className={`${RISE} mt-6 delay-100`}>
-              <ShatterName
-                className="font-bold text-white md:whitespace-nowrap"
-                style={{
-                  // next/font serves Space Grotesk under a generated name; the variable points to it
-                  fontFamily: "var(--font-space-grotesk), 'Space Grotesk', sans-serif",
-                  fontSize: "clamp(64px, 12vw, 132px)",
-                  lineHeight: 0.9,
-                  letterSpacing: "-0.035em",
-                }}
-              >
+              <ShatterName className="font-grotesk text-[clamp(64px,12vw,132px)] leading-[0.9] font-bold tracking-[-0.035em] text-white md:whitespace-nowrap">
                 Vivek{" "}
-                <span style={{ WebkitTextStroke: "1.5px #00FFFF", color: "transparent" }}>
-                  Pathak
-                </span>
+                <span className="text-transparent [-webkit-text-stroke:1.5px_#00ffff]">Pathak</span>
               </ShatterName>
             </div>
 

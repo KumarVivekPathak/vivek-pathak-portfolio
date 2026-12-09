@@ -1,16 +1,24 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
 const LERP = 0.06;
 const SETTLE = 0.0005; // stop the loop once we're this close to the target
+
+/* How far [data-parallax] children move with the cursor (at the screen edge). */
+const MOVE_X = 10; // px
+const MOVE_Y = 7; // px
+const TILT_X = 1.2; // deg (rotateX, from vertical mouse position)
+const TILT_Y = 1.5; // deg (rotateY, from horizontal mouse position)
 
 type Props = { children: ReactNode; className?: string };
 
 /**
  * Tracks the cursor as normalised values (-1 … 1), smooths them with a lerp in
- * a rAF loop and writes them to `--mx` / `--my` on this element. Children read
- * those variables in CSS (see `.parallax-*` in globals.css).
+ * a rAF loop, and translates + tilts every `[data-parallax]` child.
+ * The transform is written straight onto those elements (no inherited CSS
+ * variables), so a frame costs a composite, not a style recalc of the hero.
  */
 const ParallaxStage = ({ children, className }: Props) => {
   const ref = useRef<HTMLDivElement>(null);
@@ -18,6 +26,7 @@ const ParallaxStage = ({ children, className }: Props) => {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    const targets = [...el.querySelectorAll<HTMLElement>("[data-parallax]")];
 
     const finePointer = window.matchMedia("(pointer: fine)").matches;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -33,8 +42,8 @@ const ParallaxStage = ({ children, className }: Props) => {
     const tick = () => {
       x += (targetX - x) * LERP;
       y += (targetY - y) * LERP;
-      el.style.setProperty("--mx", x.toFixed(4));
-      el.style.setProperty("--my", y.toFixed(4));
+      const transform = `translate3d(${(x * MOVE_X).toFixed(2)}px, ${(y * MOVE_Y).toFixed(2)}px, 0) rotateX(${(-y * TILT_X).toFixed(3)}deg) rotateY(${(x * TILT_Y).toFixed(3)}deg)`;
+      for (const t of targets) t.style.transform = transform;
 
       const settled = Math.abs(targetX - x) < SETTLE && Math.abs(targetY - y) < SETTLE;
       frame = settled ? 0 : requestAnimationFrame(tick);
@@ -79,7 +88,7 @@ const ParallaxStage = ({ children, className }: Props) => {
   }, []);
 
   return (
-    <div ref={ref} className={className} style={{ perspective: "1400px" }}>
+    <div ref={ref} className={cn("perspective-[1400px]", className)}>
       {children}
     </div>
   );
