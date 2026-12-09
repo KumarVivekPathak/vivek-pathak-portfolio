@@ -214,3 +214,21 @@
     outline-offset: 3px;
   }
 }
+
+/* ── About: skills ticker + stage focus ─────────────────── */
+@theme {
+  --animate-ticker: ticker 40s linear infinite;
+
+  @keyframes ticker {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+@layer components {
+  #about :focus-visible {
+    outline: 2px solid var(--aqua);
+    outline-offset: 3px;
+  }
+}

@@ -6159,6 +6159,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"simple-icons@npm:^16.40.0":
+  version: 16.40.0
+  resolution: "simple-icons@npm:16.40.0"
+  checksum: 10c0/00c27a816508da9f5f92a2c044d9c4c2e82bb4cf7ad2c2de276194cfbc7be67df0680a03db8cd122b421aad7389d56875d63e5e33412afda32556cdcdd45116d
+  languageName: node
+  linkType: hard
+
 "sisteransi@npm:^1.0.5":
   version: 1.0.5
   resolution: "sisteransi@npm:1.0.5"
@@ -6914,6 +6921,7 @@ __metadata:
     react: "npm:19.3.0"
     react-dom: "npm:19.3.0"
     shadcn: "npm:^4.23.1"
+    simple-icons: "npm:^16.40.0"
     tailwindcss: "npm:4.3.3"
     three: "npm:^0.187.0"
     tw-animate-css: "npm:^1.4.0"

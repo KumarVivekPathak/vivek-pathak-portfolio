@@ -1,12 +1,11 @@
-const About = () => {
-  return (
-    <section
-      id="about"
-      className="min-h-screen scroll-mt-20 px-5 py-26 md:px-12 md:pt-[150px] md:pb-30"
-    >
-      develoer
-    </section>
-  );
-};
+import AboutSection from "@/components/about/AboutSection";
+import { resolveSkillIcons } from "@/components/about/lib/skillIcons";
+import { skills } from "@/data/skills";
+
+/**
+ * Server wrapper: resolves the simple-icons logos here so only the ~20 paths we need are
+ * sent to the browser, then renders the client section.
+ */
+const About = () => <AboutSection icons={resolveSkillIcons(skills)} />;
 
 export default About;
