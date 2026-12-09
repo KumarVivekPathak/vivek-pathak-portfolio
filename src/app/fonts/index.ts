@@ -1,4 +1,4 @@
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Geist, Geist_Mono, Instrument_Serif, Space_Grotesk } from "next/font/google";
 import localFont from "next/font/local";
 
 // Body, Body L, Small — Geist 400
@@ -24,6 +24,14 @@ export const instrumentSerif = Instrument_Serif({
   display: "swap",
 });
 
+// Hero name — Space Grotesk 700
+export const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
+  subsets: ["latin"],
+  weight: "700",
+  display: "swap",
+});
+
 // Display XL / L / M — Clash Display (Fontshare, variable 200–700)
 export const clashDisplay = localFont({
   src: "./ClashDisplay-Variable.woff2",
@@ -38,4 +46,5 @@ export const fontVariables = [
   geistMono.variable,
   instrumentSerif.variable,
   clashDisplay.variable,
+  spaceGrotesk.variable,
 ].join(" ");

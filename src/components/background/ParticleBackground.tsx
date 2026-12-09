@@ -5,9 +5,9 @@ import type { Engine, ISourceOptions } from "@tsparticles/engine";
 const TUNING = {
   speed: { desktop: 3, mobile: 2 },
   size: { min: 2, max: 4 },
-  hoverSize: 14, // radius particles grow to under the cursor
-  hoverOpacity: 2, // their brightness there (0–1)
-  hoverLinkOpacity: 0.7, // brightness of links near the cursor (0–1)
+  hoverSize: 14, 
+  hoverOpacity: 2, 
+  hoverLinkOpacity: 0.7,
 } as const;
 
 
@@ -53,7 +53,7 @@ const buildOptions = ({ aqua, mobile, reducedMotion }: ProfileInput): ISourceOpt
     pauseOnOutsideViewport: true,
 
     particles: {
-      number: { value: mobile ? 60 : 160, density: { enable: false } },
+      number: { value: mobile ? 60 : 100, density: { enable: false } },
       paint: { color: { value: aqua } },
       shape: { type: "circle" },
 
