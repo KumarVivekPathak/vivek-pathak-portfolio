@@ -5,7 +5,7 @@ import type { Engine, ISourceOptions } from "@tsparticles/engine";
 const TUNING = {
   speed: { desktop: 3, mobile: 2 },
   size: { min: 2, max: 4 },
-  hoverSize: 14, 
+  hoverSize: 16, 
   hoverOpacity: 2, 
   hoverLinkOpacity: 0.7,
 } as const;
