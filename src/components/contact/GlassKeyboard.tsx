@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
-import { Bloom, DepthOfField, EffectComposer } from "@react-three/postprocessing";
+import { Bloom, EffectComposer } from "@react-three/postprocessing";
 import * as THREE from "three";
 import Keycap, { GLASS } from "./Keycap";
 import ActionKey from "./ActionKey";
@@ -17,7 +17,6 @@ export const SCENE = {
   fov: 33,
   parallaxDeg: 2, // camera follows the mouse by ± this many degrees
   bloom: { intensity: 1.2, threshold: 1.05, radius: 0.7 }, // only hot keys pass the threshold
-  dof: { focusRange: 3.2, bokehScale: 2.4 }, // smaller range / bigger bokeh = blurrier front & back rows
 };
 
 type Props = {
@@ -133,7 +132,6 @@ const GlassKeyboard = ({ keys, controller, active, reduced, onAction, onActionHo
       <KeyField keys={keys} controller={controller} onAction={onAction} onActionHover={onActionHover} />
 
       <EffectComposer multisampling={0}>
-        <DepthOfField target={[...SCENE.lookAt]} worldFocusRange={SCENE.dof.focusRange} bokehScale={SCENE.dof.bokehScale} />
         <Bloom
           mipmapBlur
           intensity={SCENE.bloom.intensity}
