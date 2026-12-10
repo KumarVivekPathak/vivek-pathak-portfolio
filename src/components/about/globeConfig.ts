@@ -18,7 +18,7 @@ export const GLOBE = {
   /* Dots */
   dots: 1600,
   dotsMobile: 700,
-  dotSize: 0.03, // world units
+  dotSize: 0.05, // world units
   dotOpacity: 0.4,
 
   /* Rotation */
@@ -36,7 +36,7 @@ export const GLOBE = {
   /* Chips */
   chipHeight: 0.4, // world height of the pill (glow padding is added on top)
   chipScaleMobile: 0.85,
-  chipHoverScale: 1.15,
+  chipHoverScale: 0.6,
   backOpacity: 0.15, // far-side chips
   backScale: 0.8,
 

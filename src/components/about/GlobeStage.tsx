@@ -152,7 +152,7 @@ const GlobeStage = ({ icons, externalHoverId }: Props) => {
         ref={stage}
         onPointerMove={mode === "desktop" ? moveRing : undefined}
         className={cn(
-          "about-stage relative h-90 overflow-hidden rounded-3xl border border-line md:h-auto md:aspect-[1.15/1] md:min-h-[520px]",
+          "about-stage relative h-90 overflow-hidden rounded-3xl border border-line md:h-auto md:aspect-[1.15/1] md:min-h-130",
           hoveredId && "cursor-none",
         )}
         style={{ background: "radial-gradient(ellipse at 50% 45%, #0E1A1E 0%, #060A0B 75%)" }}
@@ -171,7 +171,7 @@ const GlobeStage = ({ icons, externalHoverId }: Props) => {
         {/* Brighter perspective floor, fading upward */}
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[20%] overflow-hidden perspective-[400px]">
           <div
-            className="absolute inset-x-[-40%] bottom-0 h-[220%] origin-bottom rotate-x-[62deg]"
+            className="absolute inset-x-[-40%] bottom-0 h-[220%] origin-bottom rotate-x-62"
             style={{
               backgroundImage:
                 "linear-gradient(rgb(62 240 224 / 0.12) 1px, transparent 1px), linear-gradient(90deg, rgb(62 240 224 / 0.12) 1px, transparent 1px)",

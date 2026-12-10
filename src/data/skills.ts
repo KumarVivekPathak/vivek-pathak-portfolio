@@ -19,7 +19,10 @@ export type Skill = {
   usedIn?: string[];
 };
 
-export const SKILL_GROUPS: Record<SkillGroup, { label: string; color: string }> = {
+export const SKILL_GROUPS: Record<
+  SkillGroup,
+  { label: string; color: string }
+> = {
   frontend: { label: "Frontend", color: "#3EF0E0" },
   backend: { label: "Backend", color: "#4FB6F0" },
   data: { label: "Data", color: "#8CFFC9" },
@@ -37,10 +40,28 @@ export const skills: Skill[] = [
     label: "React",
     group: "frontend",
     icon: "react",
-    usedIn: [OCCULT, "Vastu Floor-Plan Analyzer", "Ukiyo", "CXO Incubator", "3D Mechanical Visualizer"],
+    usedIn: [
+      OCCULT,
+      "Vastu Floor-Plan Analyzer",
+      "Ukiyo",
+      "CXO Incubator",
+      "3D Mechanical Visualizer",
+    ],
   },
-  { id: "nextjs", label: "Next.js", group: "frontend", icon: "nextdotjs", usedIn: ["CodePea", "AlgoAnalyzer", "Nexsheet"] },
-  { id: "typescript", label: "TypeScript", group: "frontend", icon: "typescript", usedIn: [OCCULT, "Materra", "CXO Incubator"] },
+  {
+    id: "nextjs",
+    label: "Next.js",
+    group: "frontend",
+    icon: "nextdotjs",
+    usedIn: ["CodePea", "AlgoAnalyzer", "Nexsheet", "Portfolio"],
+  },
+  {
+    id: "typescript",
+    label: "TypeScript",
+    group: "frontend",
+    icon: "typescript",
+    usedIn: [OCCULT, "Materra", "CXO Incubator", "Portfolio"],
+  },
   {
     id: "react-native",
     label: "React Native",
@@ -48,33 +69,168 @@ export const skills: Skill[] = [
     icon: "react",
     usedIn: ["Spiritual Warrior", "Materra", "Jellow"],
   },
-  { id: "tailwind", label: "Tailwind CSS", group: "frontend", icon: "tailwindcss", usedIn: [OCCULT, "CXO Incubator"] },
-  { id: "threejs", label: "Three.js", group: "frontend", icon: "threedotjs", usedIn: ["3D Mechanical Visualizer", "this portfolio"] },
-  { id: "javascript", label: "JavaScript", group: "frontend", icon: "javascript" },
-  { id: "html5", label: "HTML5", group: "frontend", icon: "html5" },
-  { id: "css3", label: "CSS3", group: "frontend", icon: "css" },
+  {
+    id: "tailwind",
+    label: "Tailwind CSS",
+    group: "frontend",
+    icon: "tailwindcss",
+    usedIn: [OCCULT, "CXO Incubator", "Portfolio"],
+  },
+  {
+    id: "threejs",
+    label: "Three.js",
+    group: "frontend",
+    icon: "threedotjs",
+    usedIn: ["3D Mechanical Visualizer", "Portfolio"],
+  },
+  {
+    id: "javascript",
+    label: "JavaScript",
+    group: "frontend",
+    icon: "javascript",
+    usedIn: ["Folksmint"],
+  },
+  {
+    id: "html5",
+    label: "HTML5",
+    group: "frontend",
+    icon: "html5",
+    usedIn: [
+      OCCULT,
+      "CXO Incubator",
+      "Portfolio",
+      "Vastu Floor-Plan Analyzer",
+      "3D Mechanical Visualizer",
+      "TBN",
+      "Folksmint",
+    ],
+  },
+  {
+    id: "css3",
+    label: "CSS3",
+    group: "frontend",
+    icon: "css",
+    usedIn: [
+      OCCULT,
+      "CXO Incubator",
+      "Portfolio",
+      "Vastu Floor-Plan Analyzer",
+      "3D Mechanical Visualizer",
+      "TBN",
+      "Folksmint",
+    ],
+  },
 
   // ── Backend ───────────────────────────────────────────
-  { id: "nodejs", label: "Node.js", group: "backend", icon: "nodedotjs" },
-  { id: "express", label: "Express", group: "backend", icon: "express" },
-  { id: "laravel", label: "Laravel", group: "backend", icon: "laravel", usedIn: [OCCULT] },
-  { id: "php", label: "PHP", group: "backend", icon: "php", usedIn: [OCCULT] },
-  { id: "go", label: "Go", group: "backend", icon: "go", usedIn: ["Spiritual Warrior"] },
+  {
+    id: "nodejs",
+    label: "Node.js",
+    group: "backend",
+    icon: "nodedotjs",
+    usedIn: ["TBN", "Folksmint"],
+  },
+  {
+    id: "express",
+    label: "Express",
+    group: "backend",
+    icon: "express",
+    usedIn: ["TBN", "Folksmint"],
+  },
+  {
+    id: "laravel",
+    label: "Laravel",
+    group: "backend",
+    icon: "laravel",
+    usedIn: [OCCULT, "TBN"],
+  },
+  {
+    id: "php",
+    label: "PHP",
+    group: "backend",
+    icon: "php",
+    usedIn: [OCCULT, "TBN"],
+  },
+  {
+    id: "go",
+    label: "Go",
+    group: "backend",
+    icon: "go",
+    usedIn: ["Spiritual Warrior", "TBN", OCCULT],
+  },
 
   // ── Data ──────────────────────────────────────────────
-  { id: "mysql", label: "MySQL", group: "data", icon: "mysql", usedIn: [OCCULT] },
-  { id: "postgresql", label: "PostgreSQL", group: "data", icon: "postgresql" },
-  { id: "mongodb", label: "MongoDB", group: "data", icon: "mongodb" },
-  { id: "supabase", label: "Supabase", group: "data", icon: "supabase" },
-  { id: "firebase", label: "Firebase", group: "data", icon: "firebase", usedIn: ["Jellow"] },
+  {
+    id: "mysql",
+    label: "MySQL",
+    group: "data",
+    icon: "mysql",
+    usedIn: [OCCULT, "TBN"],
+  },
+  {
+    id: "postgresql",
+    label: "PostgreSQL",
+    group: "data",
+    icon: "postgresql",
+    usedIn: [OCCULT, "TBN"],
+  },
+  {
+    id: "mongodb",
+    label: "MongoDB",
+    group: "data",
+    icon: "mongodb",
+    usedIn: ["Folksmint"],
+  },
+  {
+    id: "supabase",
+    label: "Supabase",
+    group: "data",
+    icon: "supabase",
+    usedIn: ["CXO Incubator"],
+  },
+  {
+    id: "firebase",
+    label: "Firebase",
+    group: "data",
+    icon: "firebase",
+    usedIn: ["Jellow", "Spiritual Warrior"],
+  },
 
   // ── DevOps ────────────────────────────────────────────
-  { id: "docker", label: "Docker", group: "devops", icon: "docker" },
-  { id: "aws", label: "AWS", group: "devops" }, // no simple-icons logo → text chip
-  { id: "git", label: "Git", group: "devops", icon: "git" },
-  { id: "linux", label: "Linux", group: "devops", icon: "linux" },
+  {
+    id: "docker",
+    label: "Docker",
+    group: "devops",
+    icon: "docker",
+    usedIn: ["Spiritual Warrior", "TBN", OCCULT],
+  },
+  {
+    id: "aws",
+    label: "AWS",
+    group: "devops",
+    usedIn: ["Spiritual Warrior", "TBN", OCCULT],
+  },
+  {
+    id: "git",
+    label: "Git",
+    group: "devops",
+    icon: "git",
+    usedIn: ["CXO Incubator", "Spiritual Warrior", "TBN", OCCULT],
+  },
+  {
+    id: "linux",
+    label: "Linux",
+    group: "devops",
+    icon: "linux",
+    usedIn: ["Portfolio", "Folksmint", "3D Mechanical Visualizer"],
+  },
 
   // ── AI ────────────────────────────────────────────────
   { id: "openai", label: "OpenAI", group: "ai", usedIn: [AI_WORK] }, // no simple-icons logo → text chip
-  { id: "n8n", label: "n8n", group: "ai", icon: "n8n", usedIn: [AI_WORK] },
+  {
+    id: "n8n",
+    label: "n8n",
+    group: "ai",
+    icon: "n8n",
+    usedIn: [AI_WORK, OCCULT, "TBN", "Folksmint"],
+  },
 ];

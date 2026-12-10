@@ -29,7 +29,7 @@ const MAX_MESSAGE = 500;
 /** Static stand-in until the 3D scene is near the viewport / loaded. */
 const StageFallback = () => (
   <div aria-hidden className="absolute inset-0 grid place-items-center overflow-hidden perspective-distant">
-    <div className="grid w-[120%] rotate-x-[40deg] grid-cols-12 gap-2 opacity-40">
+    <div className="grid w-[120%] rotate-x-40 grid-cols-12 gap-2 opacity-40">
       {Array.from({ length: 48 }, (_, i) => (
         <span key={i} className="aspect-square rounded-lg border border-line bg-surface" />
       ))}
@@ -187,7 +187,7 @@ const ContactStage = () => {
         onPointerMove={desktop ? moveRing : undefined}
         onPointerLeave={() => controller.hover(-1)}
         className={cn(
-          "contact-stage relative h-[380px] overflow-hidden rounded-[28px] border border-line bg-bg md:h-[600px]",
+          "contact-stage relative h-95 overflow-hidden rounded-[28px] border border-line bg-bg md:h-150",
           desktop && hoverAction && "cursor-none",
         )}
       >
