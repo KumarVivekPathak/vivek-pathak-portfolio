@@ -8,8 +8,8 @@ import type { SkillIcon } from "./skillIcons";
  * hot) are drawn once and swapped on hover, so there is no DOM and no text layout per frame.
  */
 
-/** Chip size in CSS px before scaling into world units (see CHIP in SkillMarker). */
-export const CHIP_PX = { height: 34, fontSize: 13, icon: 15, padX: 13, gap: 8, glow: 14 };
+/** Chip size in CSS px before scaling into world units (GLOBE.chipHeight sets the world size). */
+const CHIP_PX = { height: 40, fontSize: 13, icon: 15, padX: 13, gap: 8, glow: 14 };
 const SCALE = 3; // canvas px per CSS px (crisp on retina + when zoomed by hover)
 
 export type ChipTextures = { idle: THREE.CanvasTexture; hot: THREE.CanvasTexture; aspect: number };

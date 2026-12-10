@@ -69,8 +69,6 @@ const AboutSection = ({ icons }: { icons: SkillIconMap }) => {
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const trigger = { trigger: root.current, start: "top 75%", once: true };
 
-        gsap.from("[data-about-label]", { opacity: 0, y: 12, duration: 0.8, ease: EXPO_OUT, scrollTrigger: trigger });
-
         SplitText.create("[data-about-heading]", {
           type: "lines, words, chars",
           mask: "lines",

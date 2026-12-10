@@ -10,7 +10,7 @@ import { CHIP_HEIGHT_RATIO, type ChipTextures } from "./lib/chipTexture";
 
 /* Shared across every marker. */
 const PLANE = new THREE.PlaneGeometry(1, 1);
-const PIN = new THREE.SphereGeometry(0.022, 12, 12);
+const PIN = new THREE.SphereGeometry(GLOBE.pinSize, 12, 12);
 const HALO_TEX = (() => {
   if (typeof document === "undefined") return null;
   const c = document.createElement("canvas");

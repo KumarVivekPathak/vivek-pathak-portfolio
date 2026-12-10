@@ -1,12 +1,12 @@
 /**
  * Skills — the single source for the About section.
- * The globe, legend, ticker, detail pill and accessible buttons are all generated from
- * this array: add / remove / reorder entries here and nothing else needs to change.
+ * The globe, ticker and accessible buttons are all generated from this array:
+ * add / remove / reorder entries here and nothing else needs to change.
  *
  * icon   = a simple-icons slug (https://simpleicons.org). Unknown slugs fall back to a
  *          text-only chip, so a typo never crashes the page.
  * usedIn = project names. Skills that share a project are joined by arcs on the globe.
- *          Leave it out (or empty) to hide the "Used in" line.
+ *          Leave it out for a skill with no arcs.
  */
 
 export type SkillGroup = "frontend" | "backend" | "data" | "devops" | "ai";
@@ -23,12 +23,9 @@ export const SKILL_GROUPS: Record<SkillGroup, { label: string; color: string }> 
   frontend: { label: "Frontend", color: "#3EF0E0" },
   backend: { label: "Backend", color: "#4FB6F0" },
   data: { label: "Data", color: "#8CFFC9" },
-  devops: { label: "DevOps / AI", color: "#9DB4FF" },
-  ai : { label: "AI", color: "#9DB4FF" },
+  devops: { label: "DevOps", color: "#9DB4FF" },
+  ai: { label: "AI", color: "#C79BFF" },
 };
-
-/** The skill shown in the detail pill when nothing is hovered or selected. */
-export const DEFAULT_SKILL_ID = "react";
 
 const OCCULT = "Occult Yogis";
 const AI_WORK = "AI agents & workflow automations";
@@ -71,11 +68,13 @@ export const skills: Skill[] = [
   { id: "supabase", label: "Supabase", group: "data", icon: "supabase" },
   { id: "firebase", label: "Firebase", group: "data", icon: "firebase", usedIn: ["Jellow"] },
 
-  // ── DevOps / AI ───────────────────────────────────────
+  // ── DevOps ────────────────────────────────────────────
   { id: "docker", label: "Docker", group: "devops", icon: "docker" },
-  { id: "aws", label: "AWS", group: "devops", icon: "amazonwebservices" }, // not in simple-icons → text chip
+  { id: "aws", label: "AWS", group: "devops" }, // no simple-icons logo → text chip
   { id: "git", label: "Git", group: "devops", icon: "git" },
   { id: "linux", label: "Linux", group: "devops", icon: "linux" },
-  { id: "openai", label: "OpenAI", group: "ai", icon: "openai", usedIn: [AI_WORK] }, // not in simple-icons → text chip
+
+  // ── AI ────────────────────────────────────────────────
+  { id: "openai", label: "OpenAI", group: "ai", usedIn: [AI_WORK] }, // no simple-icons logo → text chip
   { id: "n8n", label: "n8n", group: "ai", icon: "n8n", usedIn: [AI_WORK] },
 ];

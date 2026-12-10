@@ -10,7 +10,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import dynamic from "next/dynamic";
-import { DEFAULT_SKILL_ID, SKILL_GROUPS, skills, type SkillGroup } from "@/data/skills";
+import { SKILL_GROUPS, skills } from "@/data/skills";
 import { cn } from "@/lib/utils";
 import { buildSkillRelations } from "./lib/skillRelations";
 import type { SkillIconMap } from "./lib/skillIcons";
@@ -79,9 +79,6 @@ function useViewport(ref: React.RefObject<HTMLElement | null>) {
   return { near, visible };
 }
 
-const GROUP_ORDER = Object.keys(SKILL_GROUPS) as SkillGroup[];
-
-
 /** Low-power / no-WebGL fallback: the same skills as a static wrap of chips. */
 const StaticChips = ({ onPick, activeId }: { onPick: (id: string) => void; activeId: string | null }) => (
   <div className="absolute inset-0 flex items-center justify-center overflow-y-auto px-6 pt-14 pb-36">
@@ -125,8 +122,6 @@ const GlobeStage = ({ icons, externalHoverId }: Props) => {
 
   const relations = useMemo(() => buildSkillRelations(skills), []);
   const hotId = hoveredId ?? focusId ?? externalHoverId;
-  const shownId = hotId ?? selectedId ?? DEFAULT_SKILL_ID;
-  const shown = skills.find((s) => s.id === shownId) ?? skills[0];
 
   const select = useCallback((id: string | null) => setSelectedId(id), []);
   const toggle = (id: string) => setSelectedId((cur) => (cur === id ? null : id));

@@ -12,7 +12,7 @@ import { fibonacciSphere } from "./lib/fibonacciSphere";
 import { createChipTextures, monoFamily, type ChipTextures } from "./lib/chipTexture";
 import type { SkillIconMap } from "./lib/skillIcons";
 
-export type SkillsGlobeProps = {
+type SkillsGlobeProps = {
   skills: Skill[];
   icons: SkillIconMap;
   relations: Map<string, string[]>;
@@ -27,7 +27,8 @@ export type SkillsGlobeProps = {
 
 type Rig = {
   q: THREE.Quaternion; // globe orientation (includes the axial tilt)
-  velocity: THREE.Vector3; // world-space angular velocity: axis × rad/s
+  velocity: THREE.Vector3; // world-space angular velocity: axis × rad/s (drag fling)
+  follow: THREE.Vector3; // world-space angular velocity from pointer-follow, eased
   dragging: boolean;
   moved: boolean;
   lastX: number;
@@ -42,6 +43,7 @@ type Rig = {
 const createRig = (): Rig => ({
   q: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), THREE.MathUtils.degToRad(GLOBE.axialTiltDeg)),
   velocity: new THREE.Vector3(),
+  follow: new THREE.Vector3(),
   dragging: false,
   moved: false,
   lastX: 0,
@@ -60,23 +62,24 @@ const TILT_AXIS = new THREE.Vector3(0, 1, 0).applyAxisAngle(
 const FRONT = new THREE.Vector3(0, 0, 1);
 const _q = new THREE.Quaternion();
 const _v = new THREE.Vector3();
+const _target = new THREE.Vector3();
 
 const Controller = ({
   rigRef,
   spinRef,
-  leanRef,
   introRef,
   introTimeRef,
   reduced,
   paused,
+  hovering,
 }: {
   rigRef: React.RefObject<Rig>;
   spinRef: React.RefObject<THREE.Group | null>;
-  leanRef: React.RefObject<THREE.Group | null>;
   introRef: React.RefObject<number>;
   introTimeRef: React.RefObject<number>;
   reduced: boolean;
-  paused: boolean;
+  paused: boolean; // a skill is selected: hold it at the front
+  hovering: boolean; // a chip is under the pointer: keep it still so it can be clicked
 }) => {
   useFrame((_, rawDt) => {
     const rig = rigRef.current;
@@ -100,22 +103,33 @@ const Controller = ({
         rig.q.premultiply(_q);
         rig.velocity.multiplyScalar(Math.exp(-GLOBE.damping * dt));
       }
-      const wantIdle = !reduced && !paused && rig.sinceInteraction > GLOBE.idleResumeDelay ? 1 : 0;
+
+      // Pointer-follow: the front of the globe turns toward the pointer, faster the
+      // further it is from the centre. Mouse right → spin about +Y; mouse up → about −X.
+      const following = rig.pointer.inside && !reduced && !paused;
+      _target.set(0, 0, 0);
+      if (following && !hovering) {
+        const { x, y } = rig.pointer;
+        const mag = Math.min(1, Math.hypot(x, y));
+        if (mag > GLOBE.followDeadZone) {
+          const strength = (mag - GLOBE.followDeadZone) / (1 - GLOBE.followDeadZone);
+          _target.set(-y, x, 0).divideScalar(mag).multiplyScalar(strength * GLOBE.followSpeed);
+        }
+      }
+      rig.follow.x = THREE.MathUtils.damp(rig.follow.x, _target.x, GLOBE.followEase, dt);
+      rig.follow.y = THREE.MathUtils.damp(rig.follow.y, _target.y, GLOBE.followEase, dt);
+      const followSpeed = rig.follow.length();
+      if (followSpeed > 1e-4) {
+        rig.q.premultiply(_q.setFromAxisAngle(_v.copy(rig.follow).divideScalar(followSpeed), followSpeed * dt));
+      }
+
+      // Earth-like idle spin only while the pointer is away.
+      const wantIdle = !reduced && !paused && !following && rig.sinceInteraction > GLOBE.idleResumeDelay ? 1 : 0;
       rig.idleBlend = THREE.MathUtils.damp(rig.idleBlend, wantIdle, 1.5, dt);
       if (rig.idleBlend > 1e-3) rig.q.premultiply(_q.setFromAxisAngle(TILT_AXIS, GLOBE.idleSpeed * rig.idleBlend * dt));
     }
     rig.q.normalize();
     spinRef.current?.quaternion.copy(rig.q);
-
-    // Lean toward the pointer (±hoverTiltDeg).
-    const max = reduced ? 0 : THREE.MathUtils.degToRad(GLOBE.hoverTiltDeg);
-    const tx = rig.pointer.inside ? -rig.pointer.y * max : 0;
-    const ty = rig.pointer.inside ? rig.pointer.x * max : 0;
-    const l = leanRef.current;
-    if (l) {
-      l.rotation.x = THREE.MathUtils.damp(l.rotation.x, tx, 4, dt);
-      l.rotation.y = THREE.MathUtils.damp(l.rotation.y, ty, 4, dt);
-    }
   });
   return null;
 };
@@ -160,14 +174,12 @@ const SkillsGlobe = ({
 }: SkillsGlobeProps) => {
   const wrapper = useRef<HTMLDivElement>(null);
   const spinRef = useRef<THREE.Group>(null);
-  const leanRef = useRef<THREE.Group>(null);
   const introRef = useRef(0);
   const introTimeRef = useRef(0);
   const draggingRef = useRef(false);
   const rigRef = useRef<Rig>(createRig());
 
   const textures = useChipTextures(skills, icons);
-
 
   const normals = useMemo(() => {
     const pts = fibonacciSphere(skills.length, 1);
@@ -183,6 +195,7 @@ const SkillsGlobe = ({
     const worldDir = n.clone().applyQuaternion(rig.q);
     const to = new THREE.Quaternion().setFromUnitVectors(worldDir, FRONT).multiply(rig.q).normalize();
     rig.velocity.set(0, 0, 0);
+    rig.follow.set(0, 0, 0);
     if (reduced) {
       rig.q.copy(to);
       rig.slerp = null;
@@ -201,6 +214,7 @@ const SkillsGlobe = ({
     rig.lastY = e.clientY;
     rig.lastT = performance.now();
     rig.velocity.set(0, 0, 0);
+    rig.follow.set(0, 0, 0);
     rig.slerp = null;
     rig.sinceInteraction = 0;
   };
@@ -249,6 +263,7 @@ const SkillsGlobe = ({
     const rig = rigRef.current;
     if (!rig.dragging) return;
     rig.dragging = false;
+    if (e.pointerType !== "mouse") rig.pointer.inside = false; // touch has no hover: don't keep following a lifted finger
     // Released after holding still → no fling.
     if (performance.now() - rig.lastT > 80 || reduced) rig.velocity.set(0, 0, 0);
     if (wrapper.current?.hasPointerCapture(e.pointerId)) wrapper.current.releasePointerCapture(e.pointerId);
@@ -288,14 +303,13 @@ const SkillsGlobe = ({
         <Controller
           rigRef={rigRef}
           spinRef={spinRef}
-          leanRef={leanRef}
           introRef={introRef}
           introTimeRef={introTimeRef}
           reduced={reduced}
           paused={!!selectedId}
+          hovering={!!hotId}
         />
         <group position={[0, mobile ? GLOBE.offsetYMobile : GLOBE.offsetY, 0]}>
-        <group ref={leanRef}>
           <group ref={spinRef}>
             <GlobeBody dotCount={mobile ? GLOBE.dotsMobile : GLOBE.dots} introRef={introRef} />
             <SkillArcs activeId={arcId} color={hotColor(arcId)} relations={relations} normals={normals} reduced={reduced} />
@@ -317,12 +331,11 @@ const SkillsGlobe = ({
                     introTimeRef={introTimeRef}
                     draggingRef={draggingRef}
                     onHover={onHover}
-                    onSelect={(id) => onSelect(id)}
+                    onSelect={onSelect}
                   />
                 );
               })}
           </group>
-        </group>
         </group>
       </Canvas>
     </div>
