@@ -1,7 +1,8 @@
 /**
  * Projects — the single source for section 03.
  * The section renders this array in order; rows alternate media-left / media-right.
- * Images are paths under /public (e.g. public/projects/<id>/cover.webp → "/projects/<id>/cover.webp").
+ * Images: either a static import (`import cover from "../../public/projects/x.png"`, gives size
+ * + blur info for free) or a plain path string under /public (e.g. "/projects/x.png").
  * A missing image shows an "IMAGE COMING SOON" placeholder instead of a broken icon.
  */
 import VatuToolImg from "../../public/projects/vastuToolImg.png";
@@ -12,6 +13,10 @@ import CodePea from "../../public/projects/codepea.png";
 import AlgoAnalyser from "../../public/projects/algoAnalyser.png";
 import general from "../../public/projects/general.jpg";
 import ukiyo from "../../public/projects/ukiyo.png";
+import type { StaticImageData } from "next/image";
+
+/** A static image import or a path string under /public. */
+export type ProjectImageSrc = string | StaticImageData;
 
 export type ProjectCategory = "web" | "mobile" | "3d";
 
@@ -22,10 +27,10 @@ export type Project = {
   description: string; // 2–4 sentences shown in the overlapping card
   tech: string[]; // shown as mono tags
   image: {
-    src: string; // path from /public, e.g. "/projects/occult-yogis/cover.webp"
+    src: ProjectImageSrc;
     alt: string;
   };
-  screens?: string[]; // optional extra phone screenshots for mobile apps (max 2), also /public paths
+  screens?: ProjectImageSrc[]; // optional extra screenshots (max 2); with 2, each capsule gets its own image
   links?: {
     live?: string;
     playStore?: string;
@@ -60,7 +65,7 @@ export const projects: Project[] = [
     description:
       "A mobile app built with React Native and a Go backend, featuring product listings, product details and related services, with reusable components and smooth navigation.",
     tech: ["React Native", "Go", "TypeScript"],
-    image: { src: CXOIncubator, alt: "Spiritual Warrior app product listing screen" },
+    image: { src: general, alt: "Spiritual Warrior app product listing screen" },
     screens: ["/projects/spiritual-warrior/screen-2.webp"],
   },
   {

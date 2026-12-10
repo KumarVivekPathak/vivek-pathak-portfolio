@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties, type ReactNode } from "react";
 import Image from "next/image";
-import type { Project } from "@/data/projects";
+import type { Project, ProjectImageSrc } from "@/data/projects";
 import { cn } from "@/lib/utils";
 
 /* ─────────────────────────────────────────────────────────────
@@ -19,9 +19,9 @@ import { cn } from "@/lib/utils";
 /** Pill boxes in % of the 4:3 container: left (short), middle (tall), right (short). */
 type Box = { l: number; t: number; w: number; h: number };
 const PILLS: Box[] = [
-  { l: 3, t: 20, w: 27, h: 60 },
+  { l: 3, t: 20, w: 29.5, h: 60 },
   { l: 34, t: 5, w: 32, h: 90 },
-  { l: 70, t: 18, w: 27, h: 60 },
+  { l: 67.5, t: 18, w: 29.5, h: 60 },
 ];
 
 /** Hover: middle pill rises, side pills sink a little (desktop pointers only). */
@@ -57,22 +57,25 @@ const sliceStyle = (b: Box): CSSProperties => ({
  * Flags an image that fails to load. The ref check also catches images that errored
  * before React hydrated (their onError already fired and won't fire again).
  */
+const keyOf = (src: ProjectImageSrc) => (typeof src === "string" ? src : src.src);
+
 function useFailedImages() {
   const [failed, setFailed] = useState<ReadonlySet<string>>(new Set());
-  const markFailed = (src: string) => setFailed((cur) => (cur.has(src) ? cur : new Set(cur).add(src)));
-  const props = (src: string) => ({
-    onError: () => markFailed(src),
+  const markFailed = (key: string) => setFailed((cur) => (cur.has(key) ? cur : new Set(cur).add(key)));
+  const isFailed = (src: ProjectImageSrc) => failed.has(keyOf(src));
+  const props = (src: ProjectImageSrc) => ({
+    onError: () => markFailed(keyOf(src)),
     ref: (img: HTMLImageElement | null) => {
-      if (img?.complete && img.naturalWidth === 0) markFailed(src);
+      if (img?.complete && img.naturalWidth === 0) markFailed(keyOf(src));
     },
   });
-  return { failed, props };
+  return { isFailed, props };
 }
 
 type Props = { project: Project; eager: boolean };
 
 const ProjectMedia = ({ project, eager }: Props) => {
-  const { failed, props } = useFailedImages();
+  const { isFailed, props } = useFailedImages();
   const loading = eager ? "eager" : "lazy";
   const main = project.image;
 
@@ -80,7 +83,7 @@ const ProjectMedia = ({ project, eager }: Props) => {
   const individual = screens.length >= 2; // main + 2 screens → one image per pill
   // Order across pills: left, middle (main), right.
   const pillSources = individual ? [screens[0], main.src, screens[1]] : [main.src, main.src, main.src];
-  const mainFailed = failed.has(main.src);
+  const mainFailed = isFailed(main.src);
 
   return (
     <div data-project-media className="relative aspect-4/3 w-full">
@@ -104,7 +107,7 @@ const ProjectMedia = ({ project, eager }: Props) => {
       {PILLS.map((box, i) => {
         const src = pillSources[i];
         const isMain = src === main.src;
-        const showImage = !failed.has(src);
+        const showImage = !isFailed(src);
         // Only the middle pill carries alt text; the others repeat or extend it.
         const alt = i === 1 ? main.alt : individual ? `${project.title} screen ${i === 0 ? 2 : 3}` : "";
 
