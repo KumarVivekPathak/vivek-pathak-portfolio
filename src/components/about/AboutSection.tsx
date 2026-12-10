@@ -11,21 +11,12 @@ import type { SkillIconMap } from "./lib/skillIcons";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
-/**
- * ── Copy — edit freely ───────────────────────────────────────────────
- * **text**      → highlighted in the main text colour
- * [text](#id)   → aqua underlined link that smooth-scrolls to #id
- */
 const ABOUT_COPY = {
-  label: "About",
-  number: "01",
-  meta: "Full stack · New Delhi, IN",
   paragraphs: [
     "I'm a **full stack developer** who builds products end to end — from pixel-perfect interfaces to REST APIs, payments, and AI-powered automations.",
     "Over the last **2.5+ years** I've shipped web and mobile apps with **React**, **Next.js**, **React Native**, **Laravel** and **Go** — from an agritech app for farmers to a canvas-based Vastu floor-plan tool and a platform serving **10K+ users**.",
     "Today I build and maintain the **Occult Yogis** platform and internal tools at **Batra Numerro**, and take on freelance projects on the side. I like problems where performance, clean UX and real business impact meet — if you have one, [let's talk](#contact).",
   ],
-  facts: ["Based in New Delhi", "2.5+ yrs experience", "Open to work"],
 };
 
 declare global {
@@ -122,15 +113,6 @@ const AboutSection = ({ icons }: { icons: SkillIconMap }) => {
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-grain opacity-[0.035]" />
 
       <div className="mx-auto max-w-360 px-5 md:px-12">
-        {/* Label row */}
-        <div data-about-label className="flex items-center gap-4 font-mono text-[11px] tracking-[0.12em] uppercase md:text-xs">
-          <span className="text-muted-foreground">
-            <span className="text-aqua">{ABOUT_COPY.number}</span> / {ABOUT_COPY.label}
-          </span>
-          <span aria-hidden className="h-px flex-1 bg-line" />
-          <span className="text-muted-foreground">{ABOUT_COPY.meta}</span>
-        </div>
-
         <div className="mt-12 grid items-center gap-12 md:mt-16 lg:grid-cols-[45fr_55fr] lg:gap-18">
           {/* Left: copy */}
           <div>
@@ -153,23 +135,6 @@ const AboutSection = ({ icons }: { icons: SkillIconMap }) => {
                 </p>
               ))}
             </div>
-
-            <p
-              data-about-copy
-              className="mt-8 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] tracking-[0.12em] text-muted-foreground uppercase"
-            >
-              <span aria-hidden className="size-1.5 rounded-full bg-aqua shadow-[0_0_8px_var(--aqua)]" />
-              {ABOUT_COPY.facts.map((f, i) => (
-                <Fragment key={f}>
-                  {i > 0 && (
-                    <span aria-hidden className="text-dim">
-                      ·
-                    </span>
-                  )}
-                  <span>{f}</span>
-                </Fragment>
-              ))}
-            </p>
           </div>
 
           {/* Right: globe stage */}

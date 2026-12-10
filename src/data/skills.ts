@@ -9,7 +9,7 @@
  *          Leave it out (or empty) to hide the "Used in" line.
  */
 
-export type SkillGroup = "frontend" | "backend" | "data" | "devops-ai";
+export type SkillGroup = "frontend" | "backend" | "data" | "devops" | "ai";
 
 export type Skill = {
   id: string;
@@ -23,7 +23,8 @@ export const SKILL_GROUPS: Record<SkillGroup, { label: string; color: string }> 
   frontend: { label: "Frontend", color: "#3EF0E0" },
   backend: { label: "Backend", color: "#4FB6F0" },
   data: { label: "Data", color: "#8CFFC9" },
-  "devops-ai": { label: "DevOps / AI", color: "#9DB4FF" },
+  devops: { label: "DevOps / AI", color: "#9DB4FF" },
+  ai : { label: "AI", color: "#9DB4FF" },
 };
 
 /** The skill shown in the detail pill when nothing is hovered or selected. */
@@ -71,10 +72,10 @@ export const skills: Skill[] = [
   { id: "firebase", label: "Firebase", group: "data", icon: "firebase", usedIn: ["Jellow"] },
 
   // ── DevOps / AI ───────────────────────────────────────
-  { id: "docker", label: "Docker", group: "devops-ai", icon: "docker" },
-  { id: "aws", label: "AWS", group: "devops-ai", icon: "amazonwebservices" }, // not in simple-icons → text chip
-  { id: "git", label: "Git", group: "devops-ai", icon: "git" },
-  { id: "linux", label: "Linux", group: "devops-ai", icon: "linux" },
-  { id: "openai", label: "OpenAI", group: "devops-ai", icon: "openai", usedIn: [AI_WORK] }, // not in simple-icons → text chip
-  { id: "n8n", label: "n8n", group: "devops-ai", icon: "n8n", usedIn: [AI_WORK] },
+  { id: "docker", label: "Docker", group: "devops", icon: "docker" },
+  { id: "aws", label: "AWS", group: "devops", icon: "amazonwebservices" }, // not in simple-icons → text chip
+  { id: "git", label: "Git", group: "devops", icon: "git" },
+  { id: "linux", label: "Linux", group: "devops", icon: "linux" },
+  { id: "openai", label: "OpenAI", group: "ai", icon: "openai", usedIn: [AI_WORK] }, // not in simple-icons → text chip
+  { id: "n8n", label: "n8n", group: "ai", icon: "n8n", usedIn: [AI_WORK] },
 ];

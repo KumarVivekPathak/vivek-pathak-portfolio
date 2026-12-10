@@ -21,7 +21,7 @@ const SkillsTicker = ({ onHover }: Props) => {
           >
             {s.label}
           </span>
-          <span aria-hidden className="text-line">
+          <span className="text-center text-xl">
             •
           </span>
         </li>
@@ -30,11 +30,12 @@ const SkillsTicker = ({ onHover }: Props) => {
   );
 
   return (
-    <div className="group/ticker relative overflow-hidden border-y border-line py-5 font-mono text-[13px] tracking-[0.12em] text-dim uppercase select-none">
+    <div className="group/ticker relative overflow-hidden border-y border-line py-5 font-mono text-sm tracking-[0.12em] uppercase select-none">
       <p className="sr-only">Skills: {skills.map((s) => s.label).join(", ")}</p>
       <div
         aria-hidden
-        className="flex w-max animate-ticker group-hover/ticker:[animation-play-state:paused] motion-reduce:animate-none"
+        
+        className="flex w-max animate-ticker group-hover/ticker:paused motion-reduce:animate-none"
       >
         {row(0)}
         {row(1)}

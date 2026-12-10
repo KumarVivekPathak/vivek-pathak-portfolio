@@ -12,14 +12,13 @@ import {
 import dynamic from "next/dynamic";
 import { DEFAULT_SKILL_ID, SKILL_GROUPS, skills, type SkillGroup } from "@/data/skills";
 import { cn } from "@/lib/utils";
-import SkillDetailPill from "./SkillDetailPill";
 import { buildSkillRelations } from "./lib/skillRelations";
 import type { SkillIconMap } from "./lib/skillIcons";
 
 /* ── Static placeholder (until near the viewport / while the 3D chunk loads) ── */
 const GlobePlaceholder = () => (
   <div aria-hidden className="absolute inset-0 grid place-items-center">
-    <div className="relative aspect-square w-[52%] max-w-[380px] rounded-full border border-aqua/15 bg-[radial-gradient(circle_at_50%_45%,rgb(62_240_224/0.10),transparent_65%)]">
+    <div className="relative aspect-square w-[52%] max-w-95 rounded-full border border-aqua/15 bg-[radial-gradient(circle_at_50%_45%,rgb(62_240_224/0.10),transparent_65%)]">
       <div className="absolute inset-[12%] rounded-full border border-aqua/10" />
       <div className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-aqua/10" />
       <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-aqua/10" />
@@ -82,24 +81,6 @@ function useViewport(ref: React.RefObject<HTMLElement | null>) {
 
 const GROUP_ORDER = Object.keys(SKILL_GROUPS) as SkillGroup[];
 
-const Legend = ({ className }: { className?: string }) => {
-  const counts = useMemo(() => {
-    const c = Object.fromEntries(GROUP_ORDER.map((g) => [g, 0])) as Record<SkillGroup, number>;
-    for (const s of skills) c[s.group]++;
-    return c;
-  }, []);
-  return (
-    <ul className={cn("flex flex-wrap gap-x-4 gap-y-1.5 font-mono text-[11px] tracking-[0.12em] text-muted-foreground uppercase", className)}>
-      {GROUP_ORDER.filter((g) => counts[g] > 0).map((g) => (
-        <li key={g} className="flex items-center gap-1.5">
-          <span aria-hidden className="size-1.5 rounded-full" style={{ background: SKILL_GROUPS[g].color }} />
-          {SKILL_GROUPS[g].label}
-          <span className="text-fg">{counts[g]}</span>
-        </li>
-      ))}
-    </ul>
-  );
-};
 
 /** Low-power / no-WebGL fallback: the same skills as a static wrap of chips. */
 const StaticChips = ({ onPick, activeId }: { onPick: (id: string) => void; activeId: string | null }) => (
@@ -176,7 +157,7 @@ const GlobeStage = ({ icons, externalHoverId }: Props) => {
         ref={stage}
         onPointerMove={mode === "desktop" ? moveRing : undefined}
         className={cn(
-          "about-stage relative h-[360px] overflow-hidden rounded-3xl border border-line md:h-auto md:aspect-[1.15/1] md:min-h-[520px]",
+          "about-stage relative h-90 overflow-hidden rounded-3xl border border-line md:h-auto md:aspect-[1.15/1] md:min-h-[520px]",
           hoveredId && "cursor-none",
         )}
         style={{ background: "radial-gradient(ellipse at 50% 45%, #0E1A1E 0%, #060A0B 75%)" }}
@@ -230,35 +211,6 @@ const GlobeStage = ({ icons, externalHoverId }: Props) => {
           <StaticChips onPick={toggle} activeId={selectedId} />
         )}
 
-        {/* Corner brackets */}
-        {(
-          [
-            "top-4 left-4 border-t-[1.5px] border-l-[1.5px]",
-            "top-4 right-4 border-t-[1.5px] border-r-[1.5px]",
-            "bottom-4 left-4 border-b-[1.5px] border-l-[1.5px]",
-            "bottom-4 right-4 border-b-[1.5px] border-r-[1.5px]",
-          ] as const
-        ).map((pos) => (
-          <span key={pos} aria-hidden className={cn("pointer-events-none absolute size-[22px] border-0 border-[#8BA0A5]/60", pos)} />
-        ))}
-
-        {/* Hints */}
-        <p className="pointer-events-none absolute top-[22px] left-12 font-mono text-[11px] tracking-[0.12em] text-muted-foreground uppercase">
-          {isGlobe ? (mode === "mobile" ? "Drag · tap a skill" : "Drag to rotate") : "Tap a skill"}
-        </p>
-        <p className="pointer-events-none absolute top-[22px] right-12 font-mono text-[11px] tracking-[0.12em] text-muted-foreground uppercase">
-          <span className="text-aqua">{skills.length}</span> Skills
-        </p>
-
-        {/* Legend (desktop: inside the stage) */}
-        <Legend className="pointer-events-none absolute right-12 bottom-[22px] left-12 hidden md:flex" />
-
-        {/* Detail pill */}
-        <SkillDetailPill
-          skill={shown}
-          className="pointer-events-none absolute inset-x-3 bottom-3 md:inset-x-auto md:bottom-14 md:left-1/2 md:w-max md:max-w-[min(400px,78%)] md:-translate-x-1/2"
-        />
-
         {/* Ring cursor */}
         <div
           ref={ring}
@@ -294,9 +246,6 @@ const GlobeStage = ({ icons, externalHoverId }: Props) => {
           </div>
         )}
       </div>
-
-      {/* Legend (mobile: under the stage) */}
-      <Legend className="mt-4 md:hidden" />
     </div>
   );
 };

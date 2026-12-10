@@ -15,12 +15,12 @@ export const GLOBE = {
   /* Dots */
   dots: 1600,
   dotsMobile: 700,
-  dotSize: 0.012, // world units
-  dotOpacity: 0.35,
+  dotSize: 0.03, // world units
+  dotOpacity: 0.4,
 
   /* Rotation */
   axialTiltDeg: 23.5,
-  idleSpeed: 0.08, // rad/s around the tilted axis
+  idleSpeed: 0.4, // rad/s around the tilted axis
   idleResumeDelay: 2, // s after the last drag before the idle spin eases back in
   dragSpeed: 1, // radians per stage-height of drag × π (1 = drag full height → 180°)
   damping: 3.2, // inertia decay per second (higher = stops sooner)

@@ -82,7 +82,7 @@ const SkillArcs = ({ activeId, color, relations, normals, reduced }: Props) => {
   return (
     <group key={activeId ?? "none"}>
       {arcs.map((points, i) => (
-        <Arc key={i} points={points} color={color} reduced={reduced} delay={i * 0.05} />
+        <Arc key={i} points={points} color={color} reduced={reduced} delay={i * 0.5} />
       ))}
     </group>
   );

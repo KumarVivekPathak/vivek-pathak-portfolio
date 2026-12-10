@@ -16,10 +16,8 @@ export type SkillsGlobeProps = {
   skills: Skill[];
   icons: SkillIconMap;
   relations: Map<string, string[]>;
-  /** Highlighted skill (hover on a chip, ticker item or focused button). */
   hotId: string | null;
   selectedId: string | null;
-  /** Section on screen → render loop runs; off-screen it stops entirely. */
   active: boolean;
   reduced: boolean;
   mobile: boolean;
@@ -27,7 +25,6 @@ export type SkillsGlobeProps = {
   onSelect: (id: string | null) => void;
 };
 
-/** Mutable rotation state shared by the DOM drag handlers and the frame loop. */
 type Rig = {
   q: THREE.Quaternion; // globe orientation (includes the axial tilt)
   velocity: THREE.Vector3; // world-space angular velocity: axis × rad/s
@@ -64,7 +61,6 @@ const FRONT = new THREE.Vector3(0, 0, 1);
 const _q = new THREE.Quaternion();
 const _v = new THREE.Vector3();
 
-/** Frame loop: inertia, idle spin, selection slerp, pointer lean, intro clock. */
 const Controller = ({
   rigRef,
   spinRef,
@@ -98,14 +94,12 @@ const Controller = ({
       rig.q.slerpQuaternions(s.from, s.to, expoOut(clamp01(s.t)));
       if (s.t >= 1) rig.slerp = null;
     } else if (!rig.dragging) {
-      // Inertia.
       const speed = rig.velocity.length();
       if (speed > 1e-4) {
         _q.setFromAxisAngle(_v.copy(rig.velocity).divideScalar(speed), speed * dt);
         rig.q.premultiply(_q);
         rig.velocity.multiplyScalar(Math.exp(-GLOBE.damping * dt));
       }
-      // Idle spin around the tilted axis.
       const wantIdle = !reduced && !paused && rig.sinceInteraction > GLOBE.idleResumeDelay ? 1 : 0;
       rig.idleBlend = THREE.MathUtils.damp(rig.idleBlend, wantIdle, 1.5, dt);
       if (rig.idleBlend > 1e-3) rig.q.premultiply(_q.setFromAxisAngle(TILT_AXIS, GLOBE.idleSpeed * rig.idleBlend * dt));
