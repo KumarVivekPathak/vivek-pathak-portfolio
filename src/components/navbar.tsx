@@ -11,7 +11,7 @@ const links = [
   { href: "/#contact", label: "Contact" },
 ];
 
-const RESUME_HREF = "/Vivek_Pathak_Resume.pdf";
+const RESUME_HREF = "/resume/Vivek_Pathak_Resume.pdf";
 
 const ResumeButton = ({ className, onClick }: { className?: string; onClick?: () => void }) => (
   <a
