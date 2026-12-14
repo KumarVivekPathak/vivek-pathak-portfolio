@@ -1,18 +1,18 @@
 /**
  * Projects — the single source for section 03.
  * The section renders this array in order; rows alternate media-left / media-right.
- * Images: either a static import (`import cover from "../../public/projects/x.png"`, gives size
- * + blur info for free) or a plain path string under /public (e.g. "/projects/x.png").
+ * Images: either a static import (`import cover from "../../public/projects/x.webp"`, gives size
+ * + blur info for free) or a plain path string under /public (e.g. "/projects/x.webp").
  * A missing image shows an "IMAGE COMING SOON" placeholder instead of a broken icon.
  */
-import VatuToolImg from "../../public/projects/vastuToolImg.png";
-import OYToolImg from "../../public/projects/OccultYogis.png";
-import CXOIncubator from "../../public/projects/CXOIncubator.png";
-import MechanicalVisualizer from "../../public/projects/3dmechanicalVis.png";
-import CodePea from "../../public/projects/codepea.png";
-import AlgoAnalyser from "../../public/projects/algoAnalyser.png";
+import VatuToolImg from "../../public/projects/vastuToolImg.webp";
+import OYToolImg from "../../public/projects/OccultYogis.webp";
+import CXOIncubator from "../../public/projects/CXOIncubator.webp";
+import MechanicalVisualizer from "../../public/projects/3dmechanicalVis.webp";
+import CodePea from "../../public/projects/codepea.webp";
+import AlgoAnalyser from "../../public/projects/algoAnalyser.webp";
 import general from "../../public/projects/general.jpg";
-import ukiyo from "../../public/projects/ukiyo.png";
+import ukiyo from "../../public/projects/ukiyo.webp";
 import type { StaticImageData } from "next/image";
 
 /** A static image import or a path string under /public. */
