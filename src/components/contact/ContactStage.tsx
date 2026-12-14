@@ -57,10 +57,9 @@ const subscribeWide = (cb: () => void) => {
   mql.addEventListener("change", cb);
   return () => mql.removeEventListener("change", cb);
 };
-const getMode = (): Mode => {
-  webgl ??= hasWebGL();
-  return window.matchMedia("(min-width: 768px)").matches && webgl ? "desktop" : "mobile";
-};
+const getWebGL = () => (webgl ??= hasWebGL());
+const getMode = (): Mode => (window.matchMedia("(min-width: 768px)").matches && getWebGL() ? "desktop" : "mobile");
+const subscribeNever = () => () => {};
 
 const subscribeReduced = (cb: () => void) => {
   const mql = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -94,6 +93,7 @@ const ContactStage = () => {
   const stage = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
   const mode = useSyncExternalStore<Mode | null>(subscribeWide, getMode, () => null);
+  const gl = useSyncExternalStore(subscribeNever, getWebGL, () => false);
   const reduced = useSyncExternalStore(subscribeReduced, getReduced, () => false);
   const { near, visible } = useViewport(stage);
 
@@ -128,11 +128,18 @@ const ContactStage = () => {
   );
 
   const { controller, playIntro } = useKeyHeat({
-    keys: mode === "mobile" ? MOBILE_KEYS : DESKTOP_KEYS,
+    keys: mode === "mobile" && !gl ? MOBILE_KEYS : DESKTOP_KEYS,
     active: visible,
     reduced,
     onKey,
   });
+
+  /** Phones: a tapped key presses and types its character. */
+  const tapKey = (i: number) => {
+    controller.tap(i);
+    const [physical] = controller.keys[i].chars;
+    if (physical) onKey(toTyped(physical));
+  };
 
   // Soft click sound on every key press.
   useEffect(() => controller.onPress(playClick), [controller]);
@@ -193,8 +200,9 @@ const ContactStage = () => {
       >
         {!mode || !near ? (
           <StageFallback />
-        ) : desktop ? (
+        ) : desktop || gl ? (
           <div className="absolute inset-0">
+            {/* Phones get the same keyboard and camera; the narrow stage just crops it to the centre. Tap to type. */}
             <GlassKeyboard
               keys={DESKTOP_KEYS}
               controller={controller}
@@ -202,10 +210,11 @@ const ContactStage = () => {
               reduced={reduced}
               onAction={onAction}
               onActionHover={setHoverAction}
+              onTap={desktop ? undefined : tapKey}
             />
           </div>
         ) : (
-          <MobileContactStage controller={controller} active={visible} onTap={(key) => onKey(toTyped(key))} />
+          <MobileContactStage controller={controller} active={visible} onTap={tapKey} />
         )}
 
         {/* Overlay: terminal bar */}

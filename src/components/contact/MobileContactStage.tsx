@@ -7,11 +7,11 @@ import type { KeyHeatController } from "./useKeyHeat";
 type Props = {
   controller: KeyHeatController;
   active: boolean;
-  /** A KeyboardEvent.key-style value: a character, "backspace" or "enter". */
-  onTap: (key: string) => void;
+  /** A key was tapped (by index): press it and type its character. */
+  onTap: (index: number) => void;
 };
 
-/** Phones: no WebGL — a 4×6 grid of CSS glass keycaps driven by the same heat controller. */
+/** Fallback when WebGL is unavailable: a 4×6 grid of CSS glass keycaps driven by the same heat controller. */
 const MobileContactStage = ({ controller, active, onTap }: Props) => {
   const keyEls = useRef<(HTMLSpanElement | null)[]>([]);
 
@@ -34,12 +34,6 @@ const MobileContactStage = ({ controller, active, onTap }: Props) => {
     return () => cancelAnimationFrame(frame);
   }, [active, controller]);
 
-  const tap = (i: number) => {
-    controller.tap(i);
-    const [physical] = controller.keys[i].chars;
-    if (physical) onTap(physical);
-  };
-
   return (
     <div aria-hidden className="grid h-full grid-cols-6 content-center gap-2 px-4 pt-14 pb-6">
       {controller.keys.map((key, i) => (
@@ -48,7 +42,7 @@ const MobileContactStage = ({ controller, active, onTap }: Props) => {
           ref={(el) => {
             keyEls.current[i] = el;
           }}
-          onPointerDown={() => tap(i)}
+          onPointerDown={() => onTap(i)}
           className="glass-key aspect-square touch-manipulation select-none"
         >
           {key.label}

@@ -27,6 +27,8 @@ type Props = {
   reduced: boolean;
   onAction: (action: ActionId) => void;
   onActionHover: (action: ActionId | null) => void;
+  /** Phones: a key was tapped (by index). Without it, keys warm on hover instead. */
+  onTap?: (index: number) => void;
 };
 
 /** Advances key heat every frame and eases the camera after the mouse. */
@@ -56,13 +58,18 @@ const Rig = ({ controller, reduced }: { controller: KeyHeatController; reduced: 
   return null;
 };
 
-const KeyField = ({ keys, controller, onAction, onActionHover }: Omit<Props, "active" | "reduced">) => {
+const KeyField = ({ keys, controller, onAction, onActionHover, onTap }: Omit<Props, "active" | "reduced">) => {
   const over = (i: number) => (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();
     controller.hover(i);
   };
   const out = (i: number) => () => {
     if (controller.hovered === i) controller.hover(-1);
+  };
+  // Touch: there is no hover, so a tap presses and types the key.
+  const down = (i: number) => (e: ThreeEvent<PointerEvent>) => {
+    e.stopPropagation();
+    onTap?.(i);
   };
 
   return (
@@ -83,6 +90,8 @@ const KeyField = ({ keys, controller, onAction, onActionHover }: Omit<Props, "ac
             onAction={onAction}
             onHoverChange={onActionHover}
           />
+        ) : onTap ? (
+          <Keycap key={def.id} def={def} index={i} controller={controller} onPointerDown={down(i)} />
         ) : (
           <Keycap key={def.id} def={def} index={i} controller={controller} onPointerOver={over(i)} onPointerOut={out(i)} />
         ),
@@ -102,7 +111,7 @@ const Studio = () => (
   </Environment>
 );
 
-const GlassKeyboard = ({ keys, controller, active, reduced, onAction, onActionHover }: Props) => {
+const GlassKeyboard = ({ keys, controller, active, reduced, onAction, onActionHover, onTap }: Props) => {
   // Release a pressed action key wherever the pointer goes up.
   useEffect(() => {
     const up = () => controller.setPointerDown(-1);
@@ -117,6 +126,8 @@ const GlassKeyboard = ({ keys, controller, active, reduced, onAction, onActionHo
       dpr={[1, 1.75]}
       camera={{ position: [...SCENE.camera], fov: SCENE.fov, near: 0.1, far: 40 }}
       gl={{ antialias: false, powerPreference: "high-performance" }}
+      // Touch: page scroll still works over the stage; no double-tap zoom while typing.
+      style={onTap ? { touchAction: "manipulation" } : undefined}
       onPointerMissed={() => controller.hover(-1)}
     >
       <color attach="background" args={["#050809"]} />
@@ -129,7 +140,7 @@ const GlassKeyboard = ({ keys, controller, active, reduced, onAction, onActionHo
           and would otherwise bloom like a "hot" key. */}
       <directionalLight position={[0, 2, -8]} intensity={0.3} color={GLASS.glow} />
 
-      <KeyField keys={keys} controller={controller} onAction={onAction} onActionHover={onActionHover} />
+      <KeyField keys={keys} controller={controller} onAction={onAction} onActionHover={onActionHover} onTap={onTap} />
 
       <EffectComposer multisampling={0}>
         <Bloom
