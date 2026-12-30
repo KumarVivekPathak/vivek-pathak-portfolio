@@ -1,6 +1,12 @@
 "use client";
 
-import { Fragment, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import {
+  Fragment,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
@@ -13,15 +19,21 @@ gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
 const ABOUT_COPY = {
   paragraphs: [
-    "I'm a **full stack developer** who builds products end to end — from pixel-perfect interfaces to REST APIs, payments, and AI-powered automations.",
-    "Over the last **2.5+ years** I've shipped web and mobile apps with **React**, **Next.js**, **React Native**, **Laravel** and **Go** — from an agritech app for farmers to a canvas-based Vastu floor-plan tool and a platform serving **10K+ users**.",
-    "Today I build and maintain the **Occult Yogis** platform and internal tools at **Batra Numerro**, and take on freelance projects on the side. I like problems where performance, clean UX and real business impact meet — if you have one, [let's talk](#contact).",
+    "I'm a **full stack developer** and **team lead** who turns ideas into production systems, owning the architecture, code, infrastructure and the team that ships it.",
+    "I lead the engineering of **Unicore**, a unified platform for customer products and internal operations, and run the **DevOps** behind it: **Linux** servers, **Docker** deployments, and **AWS** and **DigitalOcean** infrastructure.",
+    "I also engineer **AI agents** and **intelligent automations** that take over repetitive work, from a mail agent to complete business workflows built with **n8n** and related tools.",
+    "Along the way I've shipped an agritech app for farmers, a canvas-based Vastu floor-plan tool and a platform serving **50K+ users**, using **React**, **Next.js**, **React Native**, **Laravel**, **Node.js** and **Go**. Have a hard problem? [Let's talk](#contact).",
   ],
 };
 
 declare global {
   interface Window {
-    lenis?: { scrollTo: (target: string | HTMLElement, options?: Record<string, unknown>) => void };
+    lenis?: {
+      scrollTo: (
+        target: string | HTMLElement,
+        options?: Record<string, unknown>,
+      ) => void;
+    };
   }
 }
 
@@ -31,7 +43,12 @@ const scrollToHash = (e: MouseEvent<HTMLAnchorElement>, hash: string) => {
   if (!target) return;
   e.preventDefault();
   if (window.lenis) window.lenis.scrollTo(target, { offset: -80 });
-  else target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  else
+    target.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+    });
   history.replaceState(null, "", hash);
 };
 
@@ -39,7 +56,12 @@ const scrollToHash = (e: MouseEvent<HTMLAnchorElement>, hash: string) => {
 function renderCopy(text: string): ReactNode[] {
   return text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\(#[^)]+\))/g).map((part, i) => {
     const bold = part.match(/^\*\*(.+)\*\*$/);
-    if (bold) return <strong key={i} className="font-normal text-fg">{bold[1]}</strong>;
+    if (bold)
+      return (
+        <strong key={i} className="font-normal text-fg">
+          {bold[1]}
+        </strong>
+      );
     const link = part.match(/^\[(.+)\]\((#.+)\)$/);
     if (link)
       return (
@@ -74,7 +96,13 @@ const AboutSection = ({ icons }: { icons: SkillIconMap }) => {
           mask: "lines",
           autoSplit: true,
           onSplit: (split) =>
-            gsap.from(split.chars, { yPercent: 110, duration: 1.1, ease: EXPO_OUT, stagger: 0.035, scrollTrigger: trigger }),
+            gsap.from(split.chars, {
+              yPercent: 110,
+              duration: 1.1,
+              ease: EXPO_OUT,
+              stagger: 0.035,
+              scrollTrigger: trigger,
+            }),
         });
 
         gsap.from("[data-about-copy]", {
@@ -92,7 +120,11 @@ const AboutSection = ({ icons }: { icons: SkillIconMap }) => {
           scale: 0.96,
           duration: 0.8,
           ease: EXPO_OUT,
-          scrollTrigger: { trigger: "[data-about-stage]", start: "top 85%", once: true },
+          scrollTrigger: {
+            trigger: "[data-about-stage]",
+            start: "top 85%",
+            once: true,
+          },
         });
       });
       return () => mm.revert();
@@ -108,7 +140,10 @@ const AboutSection = ({ icons }: { icons: SkillIconMap }) => {
       className="relative isolate scroll-mt-20 overflow-hidden bg-bg pt-26 pb-16 md:pt-35 md:pb-25"
     >
       {/* Film grain (same as the hero) */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-grain opacity-[0.035]" />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 bg-grain opacity-[0.035]"
+      />
 
       <div className="mx-auto max-w-360 px-5 md:px-12">
         <div className="mt-12 grid items-center gap-12 md:mt-16 lg:grid-cols-[45fr_55fr] lg:gap-18">
@@ -118,7 +153,11 @@ const AboutSection = ({ icons }: { icons: SkillIconMap }) => {
               id="about-heading"
               data-about-heading
               className="font-display font-bold tracking-[-0.01em] text-fg uppercase"
-              style={{ fontSize: "clamp(48px, 6.4vw, 96px)", lineHeight: 0.9, wordSpacing: "0.1em" }}
+              style={{
+                fontSize: "clamp(48px, 6.4vw, 96px)",
+                lineHeight: 0.9,
+                wordSpacing: "0.1em",
+              }}
             >
               About{" "}
               <span className="pr-[0.08em] font-serif text-[1.05em] leading-[1.2] font-normal tracking-normal text-aqua normal-case italic">
