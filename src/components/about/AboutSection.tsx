@@ -19,9 +19,9 @@ gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
 const ABOUT_COPY = {
   paragraphs: [
-    "I'm a **full stack developer** and **team lead** who turns ideas into production systems, owning the architecture, code, infrastructure and the team that ships it.",
-    "I lead the engineering of **Unicore**, a unified platform for customer products and internal operations, and run the **DevOps** behind it: **Linux** servers, **Docker** deployments, and **AWS** and **DigitalOcean** infrastructure.",
-    "I also engineer **AI agents** and **intelligent automations** that take over repetitive work, from a mail agent to complete business workflows built with **n8n** and related tools.",
+    "I'm a **Full Stack Developer** and **Team Lead** who builds **AI Agents** and turns ideas into production systems, owning the architecture, code, infrastructure and the team that ships it.",
+    "I lead the development of **Occult Yogis**, a customer platform for Vastu Products, and **Unicore**, an internal operations suite, along with the teams behind them. I also run the **DevOps**: **Linux** servers, **Docker** deployments, and **AWS** and **DigitalOcean** infrastructure.",
+    "My **AI Agents** and **intelligent automations** take over repetitive work, from a mail agent that handles email to complete business workflows built with **n8n** and related tools.",
     "Along the way I've shipped an agritech app for farmers, a canvas-based Vastu floor-plan tool and a platform serving **50K+ users**, using **React**, **Next.js**, **React Native**, **Laravel**, **Node.js** and **Go**. Have a hard problem? [Let's talk](#contact).",
   ],
 };
